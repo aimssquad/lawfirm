@@ -1,0 +1,1055 @@
+{
+	"info": {
+		"_postman_id": "lawfirm-api-collection",
+		"name": "Law Firm Management API",
+		"description": "Complete API collection for Law Firm Management System",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{auth_token}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8000/api",
+			"type": "string"
+		},
+		{
+			"key": "auth_token",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "Authentication",
+			"item": [
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.data && jsonData.data.token) {",
+									"        pm.collectionVariables.set('auth_token', jsonData.data.token);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"admin@lawfirm.com\",\n    \"password\": \"password\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/login",
+							"host": ["{{base_url}}"],
+							"path": ["auth", "login"]
+						}
+					}
+				},
+				{
+					"name": "Logout",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/auth/logout",
+							"host": ["{{base_url}}"],
+							"path": ["auth", "logout"]
+						}
+					}
+				},
+				{
+					"name": "Get Current User",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/auth/user",
+							"host": ["{{base_url}}"],
+							"path": ["auth", "user"]
+						}
+					}
+				},
+				{
+					"name": "Update Profile",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Updated Name\",\n    \"phone\": \"+1234567890\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/profile",
+							"host": ["{{base_url}}"],
+							"path": ["auth", "profile"]
+						}
+					}
+				},
+				{
+					"name": "Change Password",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"current_password\": \"password\",\n    \"password\": \"newpassword\",\n    \"password_confirmation\": \"newpassword\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/password",
+							"host": ["{{base_url}}"],
+							"path": ["auth", "password"]
+						}
+					}
+				},
+				{
+					"name": "Register User (Admin Only)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"New User\",\n    \"email\": \"newuser@lawfirm.com\",\n    \"password\": \"password\",\n    \"password_confirmation\": \"password\",\n    \"role\": \"lawyer\",\n    \"phone\": \"+1234567890\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/register",
+							"host": ["{{base_url}}"],
+							"path": ["auth", "register"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Dashboard",
+			"item": [
+				{
+					"name": "Get Dashboard Data",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/dashboard",
+							"host": ["{{base_url}}"],
+							"path": ["dashboard"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Users",
+			"item": [
+				{
+					"name": "Get All Users",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/users?role=lawyer",
+							"host": ["{{base_url}}"],
+							"path": ["users"],
+							"query": [
+								{
+									"key": "role",
+									"value": "lawyer"
+								},
+								{
+									"key": "search",
+									"value": "",
+									"disabled": true
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get User by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/users/1",
+							"host": ["{{base_url}}"],
+							"path": ["users", "1"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Contacts",
+			"item": [
+				{
+					"name": "Get All Contacts",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/contacts?page=1&search=&type=",
+							"host": ["{{base_url}}"],
+							"path": ["contacts"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "search",
+									"value": ""
+								},
+								{
+									"key": "type",
+									"value": "",
+									"description": "person or company"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Create Contact",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"type\": \"person\",\n    \"name\": \"John Doe\",\n    \"email\": \"john@example.com\",\n    \"phone\": \"+1234567890\",\n    \"address\": \"123 Main St\",\n    \"notes\": \"Important client\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/contacts",
+							"host": ["{{base_url}}"],
+							"path": ["contacts"]
+						}
+					}
+				},
+				{
+					"name": "Get Contact by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/contacts/1",
+							"host": ["{{base_url}}"],
+							"path": ["contacts", "1"]
+						}
+					}
+				},
+				{
+					"name": "Update Contact",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"John Doe Updated\",\n    \"email\": \"john.updated@example.com\",\n    \"phone\": \"+1234567891\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/contacts/1",
+							"host": ["{{base_url}}"],
+							"path": ["contacts", "1"]
+						}
+					}
+				},
+				{
+					"name": "Delete Contact",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/contacts/1",
+							"host": ["{{base_url}}"],
+							"path": ["contacts", "1"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Matters",
+			"item": [
+				{
+					"name": "Get All Matters",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/matters?page=1&status=&search=",
+							"host": ["{{base_url}}"],
+							"path": ["matters"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "status",
+									"value": "",
+									"description": "open, closed, on_hold"
+								},
+								{
+									"key": "search",
+									"value": ""
+								},
+								{
+									"key": "practice_area",
+									"value": "",
+									"disabled": true
+								},
+								{
+									"key": "lawyer_id",
+									"value": "",
+									"disabled": true
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Create Matter",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Contract Dispute Case\",\n    \"client_id\": 1,\n    \"practice_area\": \"Corporate Law\",\n    \"stage\": \"Initial Consultation\",\n    \"status\": \"open\",\n    \"responsible_lawyer_id\": 2,\n    \"description\": \"Contract dispute between parties\",\n    \"opened_date\": \"2025-01-01\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/matters",
+							"host": ["{{base_url}}"],
+							"path": ["matters"]
+						}
+					}
+				},
+				{
+					"name": "Get Matter by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/matters/1",
+							"host": ["{{base_url}}"],
+							"path": ["matters", "1"]
+						}
+					}
+				},
+				{
+					"name": "Get Matter Timeline",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/matters/1/timeline",
+							"host": ["{{base_url}}"],
+							"path": ["matters", "1", "timeline"]
+						}
+					}
+				},
+				{
+					"name": "Update Matter",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Updated Matter Title\",\n    \"status\": \"closed\",\n    \"closed_date\": \"2025-12-31\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/matters/1",
+							"host": ["{{base_url}}"],
+							"path": ["matters", "1"]
+						}
+					}
+				},
+				{
+					"name": "Delete Matter",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/matters/1",
+							"host": ["{{base_url}}"],
+							"path": ["matters", "1"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Tasks",
+			"item": [
+				{
+					"name": "Get All Tasks",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/tasks?page=1&status=&filter=&assigned_to=",
+							"host": ["{{base_url}}"],
+							"path": ["tasks"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "status",
+									"value": "",
+									"description": "pending, in_progress, completed, overdue"
+								},
+								{
+									"key": "filter",
+									"value": "",
+									"description": "completed, upcoming, overdue"
+								},
+								{
+									"key": "assigned_to",
+									"value": ""
+								},
+								{
+									"key": "matter_id",
+									"value": "",
+									"disabled": true
+								},
+								{
+									"key": "priority",
+									"value": "",
+									"disabled": true
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Create Task",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Review Contract\",\n    \"description\": \"Review the contract documents\",\n    \"matter_id\": 1,\n    \"assigned_to\": 2,\n    \"due_date\": \"2025-12-31\",\n    \"priority\": \"high\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/tasks",
+							"host": ["{{base_url}}"],
+							"path": ["tasks"]
+						}
+					}
+				},
+				{
+					"name": "Get Task by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/tasks/1",
+							"host": ["{{base_url}}"],
+							"path": ["tasks", "1"]
+						}
+					}
+				},
+				{
+					"name": "Update Task",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"status\": \"completed\",\n    \"priority\": \"medium\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/tasks/1",
+							"host": ["{{base_url}}"],
+							"path": ["tasks", "1"]
+						}
+					}
+				},
+				{
+					"name": "Delete Task",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/tasks/1",
+							"host": ["{{base_url}}"],
+							"path": ["tasks", "1"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Calendar",
+			"item": [
+				{
+					"name": "Get All Events",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/calendar/events?view=month&start_date=&end_date=",
+							"host": ["{{base_url}}"],
+							"path": ["calendar", "events"],
+							"query": [
+								{
+									"key": "view",
+									"value": "month",
+									"description": "day, week, month"
+								},
+								{
+									"key": "start_date",
+									"value": ""
+								},
+								{
+									"key": "end_date",
+									"value": ""
+								},
+								{
+									"key": "matter_id",
+									"value": "",
+									"disabled": true
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Create Event",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Court Hearing\",\n    \"description\": \"Court hearing for case\",\n    \"start_date\": \"2025-12-15 10:00:00\",\n    \"end_date\": \"2025-12-15 12:00:00\",\n    \"all_day\": false,\n    \"matter_id\": 1,\n    \"location\": \"Courtroom 5\",\n    \"reminder_minutes\": 60,\n    \"attendees\": [2, 3]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/calendar/events",
+							"host": ["{{base_url}}"],
+							"path": ["calendar", "events"]
+						}
+					}
+				},
+				{
+					"name": "Get Event by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/calendar/events/1",
+							"host": ["{{base_url}}"],
+							"path": ["calendar", "events", "1"]
+						}
+					}
+				},
+				{
+					"name": "Update Event",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Updated Event Title\",\n    \"location\": \"New Location\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/calendar/events/1",
+							"host": ["{{base_url}}"],
+							"path": ["calendar", "events", "1"]
+						}
+					}
+				},
+				{
+					"name": "Delete Event",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/calendar/events/1",
+							"host": ["{{base_url}}"],
+							"path": ["calendar", "events", "1"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Activities",
+			"item": [
+				{
+					"name": "Get All Activities",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/activities?page=1&type=&matter_id=&user_id=",
+							"host": ["{{base_url}}"],
+							"path": ["activities"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "type",
+									"value": "",
+									"description": "time or expense"
+								},
+								{
+									"key": "matter_id",
+									"value": ""
+								},
+								{
+									"key": "user_id",
+									"value": ""
+								},
+								{
+									"key": "start_date",
+									"value": "",
+									"disabled": true
+								},
+								{
+									"key": "end_date",
+									"value": "",
+									"disabled": true
+								},
+								{
+									"key": "billable",
+									"value": "",
+									"disabled": true
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Log Time Entry",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"type\": \"time\",\n    \"matter_id\": 1,\n    \"date\": \"2025-11-13\",\n    \"description\": \"Client consultation\",\n    \"billable\": true,\n    \"hours\": 2.5,\n    \"category\": \"Consultation\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/activities",
+							"host": ["{{base_url}}"],
+							"path": ["activities"]
+						}
+					}
+				},
+				{
+					"name": "Log Expense Entry",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"type\": \"expense\",\n    \"matter_id\": 1,\n    \"date\": \"2025-11-13\",\n    \"description\": \"Filing fees\",\n    \"billable\": true,\n    \"amount\": 250.00,\n    \"tax\": 25.00,\n    \"category\": \"Filing Fees\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/activities",
+							"host": ["{{base_url}}"],
+							"path": ["activities"]
+						}
+					}
+				},
+				{
+					"name": "Get Activity by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/activities/1",
+							"host": ["{{base_url}}"],
+							"path": ["activities", "1"]
+						}
+					}
+				},
+				{
+					"name": "Update Activity",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"hours\": 3.0,\n    \"description\": \"Updated description\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/activities/1",
+							"host": ["{{base_url}}"],
+							"path": ["activities", "1"]
+						}
+					}
+				},
+				{
+					"name": "Delete Activity",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/activities/1",
+							"host": ["{{base_url}}"],
+							"path": ["activities", "1"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Bills",
+			"item": [
+				{
+					"name": "Get All Bills",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/bills?page=1&status=&filter=",
+							"host": ["{{base_url}}"],
+							"path": ["bills"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "status",
+									"value": "",
+									"description": "draft, unpaid, paid, overdue"
+								},
+								{
+									"key": "filter",
+									"value": "",
+									"description": "draft, unpaid, overdue, paid"
+								},
+								{
+									"key": "matter_id",
+									"value": "",
+									"disabled": true
+								},
+								{
+									"key": "client_id",
+									"value": "",
+									"disabled": true
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Create Bill",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"matter_id\": 1,\n    \"client_id\": 1,\n    \"issue_date\": \"2025-11-13\",\n    \"due_date\": \"2025-12-13\",\n    \"notes\": \"Payment due within 30 days\",\n    \"items\": [\n        {\n            \"description\": \"Legal consultation - 2 hours\",\n            \"quantity\": 2,\n            \"rate\": 250.00,\n            \"activity_id\": null\n        },\n        {\n            \"description\": \"Document review\",\n            \"quantity\": 1,\n            \"rate\": 150.00,\n            \"activity_id\": null\n        }\n    ]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/bills",
+							"host": ["{{base_url}}"],
+							"path": ["bills"]
+						}
+					}
+				},
+				{
+					"name": "Get Bill by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/bills/1",
+							"host": ["{{base_url}}"],
+							"path": ["bills", "1"]
+						}
+					}
+				},
+				{
+					"name": "Approve Bill",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/bills/1/approve",
+							"host": ["{{base_url}}"],
+							"path": ["bills", "1", "approve"]
+						}
+					}
+				},
+				{
+					"name": "Send Bill (Email)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/bills/1/send",
+							"host": ["{{base_url}}"],
+							"path": ["bills", "1", "send"]
+						}
+					}
+				},
+				{
+					"name": "Get Bill Statement",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/bills/1/statement",
+							"host": ["{{base_url}}"],
+							"path": ["bills", "1", "statement"]
+						}
+					}
+				},
+				{
+					"name": "Update Bill",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"notes\": \"Updated notes\",\n    \"items\": [\n        {\n            \"description\": \"Updated item\",\n            \"quantity\": 1,\n            \"rate\": 200.00\n        }\n    ]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/bills/1",
+							"host": ["{{base_url}}"],
+							"path": ["bills", "1"]
+						}
+					}
+				},
+				{
+					"name": "Delete Bill",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/bills/1",
+							"host": ["{{base_url}}"],
+							"path": ["bills", "1"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Settings (Admin Only)",
+			"item": [
+				{
+					"name": "Get All Settings",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/settings?group=",
+							"host": ["{{base_url}}"],
+							"path": ["settings"],
+							"query": [
+								{
+									"key": "group",
+									"value": "",
+									"description": "firm, mail, appearance"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Settings by Group",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/settings/group/firm",
+							"host": ["{{base_url}}"],
+							"path": ["settings", "group", "firm"]
+						}
+					}
+				},
+				{
+					"name": "Get Setting by Key",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/settings/firm_name",
+							"host": ["{{base_url}}"],
+							"path": ["settings", "firm_name"]
+						}
+					}
+				},
+				{
+					"name": "Update Setting",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"value\": \"My Law Firm Name\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/settings/firm_name",
+							"host": ["{{base_url}}"],
+							"path": ["settings", "firm_name"]
+						}
+					}
+				},
+				{
+					"name": "Update Settings Bulk",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"settings\": {\n        \"firm_name\": \"My Law Firm\",\n        \"firm_email\": \"info@mylawfirm.com\",\n        \"firm_phone\": \"+1234567890\",\n        \"mail_from_name\": \"My Law Firm\",\n        \"mail_from_email\": \"noreply@mylawfirm.com\"\n    }\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/settings/bulk",
+							"host": ["{{base_url}}"],
+							"path": ["settings", "bulk"]
+						}
+					}
+				},
+				{
+					"name": "Upload Logo",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "value",
+									"type": "file",
+									"src": []
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/settings/firm_logo",
+							"host": ["{{base_url}}"],
+							"path": ["settings", "firm_logo"]
+						}
+					}
+				}
+			]
+		}
+	]
+}
+
