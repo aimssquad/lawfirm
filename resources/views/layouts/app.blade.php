@@ -15,19 +15,62 @@
 <body class="bg-gray-50">
     <div id="app" x-data="{ user: null, loading: true, firmName: '' }" x-init="
         async function init() {
+            // Ensure API is initialized and token is loaded
+            if (typeof API !== 'undefined' && API.init) {
+                API.init();
+            }
+            
+            // Check if we have a token
+            const token = localStorage.getItem('auth_token');
+            const isLoginPage = window.location.pathname === '/login';
+            
+            // If no token and not on login page, redirect to login
+            if (!token && !isLoginPage) {
+                console.log('No token found, redirecting to login');
+                window.location.href = '/login';
+                return;
+            }
+            
+            // If on login page and have token, redirect to dashboard
+            if (token && isLoginPage) {
+                console.log('Token found on login page, redirecting to dashboard');
+                window.location.href = '/dashboard';
+                return;
+            }
+            
+            // If no token on login page, just show the page
+            if (!token && isLoginPage) {
+                loading = false;
+                return;
+            }
+            
+            // Try to load user data
             try {
+                console.log('Loading user data...');
                 const response = await API.getUser();
-                user = response.data.user;
-                // Load firm name from settings
-                try {
-                    const settingsResponse = await API.getSettings({group: 'firm'});
-                    const firmSetting = settingsResponse.data.find(s => s.key === 'firm_name');
-                    if (firmSetting) firmName = firmSetting.value;
-                } catch (e) {
-                    console.log('Settings not loaded');
+                console.log('User data loaded:', response);
+                if (response && response.data && response.data.user) {
+                    user = response.data.user;
+                    // Load firm name from settings
+                    try {
+                        const settingsResponse = await API.getSettings({group: 'firm'});
+                        const firmSetting = settingsResponse.data.find(s => s.key === 'firm_name');
+                        if (firmSetting) firmName = firmSetting.value;
+                    } catch (e) {
+                        console.log('Settings not loaded');
+                    }
+                } else {
+                    throw new Error('Invalid user data');
                 }
             } catch (error) {
-                window.location.href = '/login';
+                console.error('Failed to load user:', error);
+                // Clear invalid token
+                localStorage.removeItem('auth_token');
+                API.clearToken();
+                // Redirect to login if not already there
+                if (window.location.pathname !== '/login') {
+                    window.location.href = '/login';
+                }
             } finally {
                 loading = false;
             }

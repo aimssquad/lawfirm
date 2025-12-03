@@ -39,6 +39,8 @@
                                   x-text="task.status"></span>
                             <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800"
                                   x-text="task.priority"></span>
+                            <a :href="`/tasks/${task.id}`" class="text-blue-600 hover:text-blue-800 text-sm">View</a>
+                            <a :href="`/tasks/${task.id}/edit`" class="text-gray-600 hover:text-gray-800 text-sm">Edit</a>
                         </div>
                     </div>
                 </li>

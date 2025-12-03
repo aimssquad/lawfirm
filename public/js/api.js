@@ -1,11 +1,18 @@
 // API Helper for Law Firm Management System
 const API = {
     baseURL: '/api',
-    token: localStorage.getItem('auth_token') || null,
+    token: null,
+    
+    init() {
+        // Load token from localStorage on initialization
+        this.token = localStorage.getItem('auth_token') || null;
+        console.log('API initialized, token loaded:', this.token ? 'Token present' : 'No token');
+    },
 
     setToken(token) {
         this.token = token;
         localStorage.setItem('auth_token', token);
+        console.log('Token saved to localStorage:', token ? 'Token saved' : 'No token');
     },
 
     clearToken() {
@@ -13,25 +20,49 @@ const API = {
         localStorage.removeItem('auth_token');
     },
 
+    getCsrfToken() {
+        const metaTag = document.querySelector('meta[name="csrf-token"]');
+        return metaTag ? metaTag.getAttribute('content') : null;
+    },
+
     async request(endpoint, options = {}) {
         const url = `${this.baseURL}${endpoint}`;
+        
+        // Ensure token is loaded from localStorage
+        if (!this.token) {
+            this.token = localStorage.getItem('auth_token') || null;
+        }
+        
         const config = {
             headers: {
                 'Content-Type': 'application/json',
                 'Accept': 'application/json',
             },
+            credentials: 'same-origin',
             ...options,
         };
 
+        // Add CSRF token if available
+        const csrfToken = this.getCsrfToken();
+        if (csrfToken) {
+            config.headers['X-CSRF-TOKEN'] = csrfToken;
+        }
+
+        // Add Authorization header if token exists
         if (this.token) {
             config.headers['Authorization'] = `Bearer ${this.token}`;
+            console.log('Adding Authorization header with token');
+        } else {
+            console.log('No token available for request');
         }
 
         try {
+            console.log('Making API request to:', url, 'with headers:', config.headers);
             const response = await fetch(url, config);
             const data = await response.json();
 
             if (!response.ok) {
+                console.error('API Error Response:', data);
                 throw new Error(data.message || 'An error occurred');
             }
 
@@ -44,6 +75,15 @@ const API = {
 
     // Auth methods
     async login(email, password) {
+        // First, get CSRF cookie from Sanctum
+        try {
+            await fetch('/sanctum/csrf-cookie', {
+                credentials: 'same-origin',
+            });
+        } catch (e) {
+            console.log('CSRF cookie fetch failed, continuing...');
+        }
+
         const data = await this.request('/auth/login', {
             method: 'POST',
             body: JSON.stringify({ email, password }),
@@ -125,6 +165,10 @@ const API = {
         return this.request(`/tasks?${query}`);
     },
 
+    async getTask(id) {
+        return this.request(`/tasks/${id}`);
+    },
+
     async createTask(data) {
         return this.request('/tasks', {
             method: 'POST',
@@ -156,6 +200,10 @@ const API = {
     async getActivities(params = {}) {
         const query = new URLSearchParams(params).toString();
         return this.request(`/activities?${query}`);
+    },
+
+    async getActivity(id) {
+        return this.request(`/activities/${id}`);
     },
 
     async createActivity(data) {
@@ -262,4 +310,9 @@ const API = {
         });
     },
 };
+
+// Initialize API on load - ensure token is loaded from localStorage
+if (typeof API !== 'undefined' && API.init) {
+    API.init();
+}
 

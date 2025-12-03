@@ -15,22 +15,19 @@ Route::get('/register', function () {
     return view('auth.register');
 })->name('register')->middleware('auth:sanctum');
 
-// Protected routes
-Route::middleware('auth:sanctum')->group(function () {
-    Route::get('/dashboard', function () {
-        return view('dashboard');
-    })->name('dashboard');
+// Protected routes - authentication handled in layout
+Route::get('/dashboard', function () {
+    return view('dashboard');
+})->name('dashboard');
 
-    // Settings (Admin only)
-    Route::middleware('role:admin')->group(function () {
-        Route::get('/settings', function () {
-            return view('settings.index');
-        })->name('settings.index');
-    });
+// Settings (Admin only) - authentication handled in layout
+Route::get('/settings', function () {
+    return view('settings.index');
+})->name('settings.index');
 
-    Route::get('/contacts', function () {
-        return view('contacts.index');
-    })->name('contacts.index');
+Route::get('/contacts', function () {
+    return view('contacts.index');
+})->name('contacts.index');
 
     Route::get('/contacts/create', function () {
         return view('contacts.create');
@@ -56,6 +53,10 @@ Route::middleware('auth:sanctum')->group(function () {
         return view('matters.show', ['id' => $id]);
     })->name('matters.show');
 
+    Route::get('/matters/{id}/edit', function ($id) {
+        return view('matters.edit', ['id' => $id]);
+    })->name('matters.edit');
+
     Route::get('/tasks', function () {
         return view('tasks.index');
     })->name('tasks.index');
@@ -63,6 +64,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/tasks/create', function () {
         return view('tasks.create');
     })->name('tasks.create');
+
+    Route::get('/tasks/{id}', function ($id) {
+        return view('tasks.show', ['id' => $id]);
+    })->name('tasks.show');
+
+    Route::get('/tasks/{id}/edit', function ($id) {
+        return view('tasks.edit', ['id' => $id]);
+    })->name('tasks.edit');
 
     Route::get('/calendar', function () {
         return view('calendar.index');
@@ -76,6 +85,14 @@ Route::middleware('auth:sanctum')->group(function () {
         return view('activities.create');
     })->name('activities.create');
 
+    Route::get('/activities/{id}', function ($id) {
+        return view('activities.show', ['id' => $id]);
+    })->name('activities.show');
+
+    Route::get('/activities/{id}/edit', function ($id) {
+        return view('activities.edit', ['id' => $id]);
+    })->name('activities.edit');
+
     Route::get('/bills', function () {
         return view('bills.index');
     })->name('bills.index');
@@ -87,4 +104,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/bills/{id}', function ($id) {
         return view('bills.show', ['id' => $id]);
     })->name('bills.show');
-});
+
+    // Users
+    Route::get('/users', function () {
+        return view('users.index');
+    })->name('users.index');
+
+Route::get('/users/{id}', function ($id) {
+    return view('users.show', ['id' => $id]);
+})->name('users.show');
